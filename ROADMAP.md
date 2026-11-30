@@ -101,8 +101,9 @@ Focus for upcoming `0.1.x` patches and the planned `0.2.0` minor:
   check in CI. → See [SEED-7](#seed-7-optional-lower-priority--add-a-formatlint-check-to-ci).
 - **README example is the only config example.** No annotated, copyable example file and no
   dedicated config reference doc. → See [SEED-4](#seed-4--annotated-example-config--configuration-reference-doc).
-- **Non-whole-hour timezone gaps.** No assertions for offsets like +05:30 or +12:45.
-  → See [SEED-8](#seed-8--non-whole-hour-timezone-test-coverage).
+- **Non-whole-hour timezone gaps (fixed).** Matcher tests now assert `Asia/Kolkata` (+05:30)
+  and `Pacific/Chatham` (+12:45) wall clocks and slot boundaries. → See
+  [SEED-8](#seed-8--non-whole-hour-timezone-test-coverage).
 
 ## Areas needing improvement
 
@@ -177,9 +178,11 @@ independent and can be taken in any order unless noted.
 - **Scope.** ~30–45 min.
 - **Files.** `tests/matcher.test.mjs`; optionally a short note in `docs/maintenance-health-check.md`.
 - **Acceptance.**
-  - [ ] At least one +05:30 (or similar) test added and passing.
-  - [ ] `npm run ci` green; no change to production matching semantics unless a bug is found
-        (if so, fix + changelog note in the same PR).
+  - [x] At least one +05:30 (and one +12:45) test added and passing.
+  - [x] `npm run ci` green; no change to production matching semantics (no bug found).
+- **Status.** ✅ Done — `tests/matcher.test.mjs` asserts `getNowInTimezone` wall clocks and
+  inclusive/exclusive slot boundaries for `Asia/Kolkata` (+05:30) and `Pacific/Chatham`
+  (+12:45).
 
 ### SEED-9 — Unit tests for `lib/paths.ts`
 
@@ -219,6 +222,7 @@ These seeds are done on `main`. Keep for history; do not re-queue unless scope r
 | SEED-2 | Extension hooks/commands/tool tests | ✅ Done (`extension-validate.test.mjs`) |
 | SEED-3 | `matchSlot` nowOverride timezone contract | ✅ Done (PR #51) |
 | SEED-6 | Async `loadConfig` | ✅ Done |
+| SEED-8 | Non-whole-hour timezone coverage | ✅ Done (`tests/matcher.test.mjs`) |
 
 ---
 
