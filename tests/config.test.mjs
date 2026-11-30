@@ -305,6 +305,27 @@ test("loadConfig notifies and returns undefined on YAML parse error", async () =
   });
 });
 
+test("loadConfig does not fall back to agent config on a project YAML parse error", async () => {
+  await withTempDirs(async ({ projectRoot, agentDir }) => {
+    const projectConfigDir = join(projectRoot, ".pi");
+    const projectConfigPath = join(projectConfigDir, "scheduled-router.yaml");
+    await mkdir(projectConfigDir, { recursive: true });
+    await writeFile(projectConfigPath, "slots: [");
+    await writeFile(join(agentDir, "scheduled-router.yaml"), VALID_YAML);
+
+    const { ctx, notifications } = mockCtx(projectRoot);
+    assert.equal(await loadConfig(ctx), undefined);
+    assert.equal(notifications.length, 1);
+    assert.match(notifications[0].msg, /failed to parse YAML/i);
+    assert.equal(notifications[0].level, "warning");
+
+    await rm(projectConfigPath);
+    notifications.length = 0;
+    assert.deepEqual(await loadConfig(ctx), { ...VALID_CONFIG, timezone: undefined });
+    assert.deepEqual(notifications, []);
+  });
+});
+
 test("loadConfig notifies and returns undefined on schema violation", async () => {
   await withTempDirs(async ({ projectRoot }) => {
     const projectConfigDir = join(projectRoot, ".pi");
