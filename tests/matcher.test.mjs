@@ -249,3 +249,84 @@ test("matchSlot fall-back: ambiguous 01:30 matches first-hour slot in Eastern ti
   assert.equal(matchSlot(secondHour, ambiguousInstant)?.matched, false);
   assert.equal(matchSlot(secondHour, ambiguousInstant)?.provider, "deepseek");
 });
+
+// ── Non-whole-hour offsets ──
+//
+// Fractional-hour zones shift the wall clock by a non-zero number of minutes, so a
+// boundary instant only lands on the configured minute when the offset arithmetic is
+// right. Instants are explicit UTC values, so these cases never read the runner clock.
+
+const KOLKATA_TZ = "Asia/Kolkata"; // UTC+05:30, no DST
+const CHATHAM_TZ = "Pacific/Chatham"; // UTC+12:45 in June (southern winter), UTC+13:45 in January
+
+/** Config pinned to a fractional-offset zone with the given slots. */
+function offsetConfig(timezone, slots) {
+  return {
+    version: 1,
+    timezone,
+    default: { provider: "deepseek", model: "deepseek-v4-pro" },
+    slots,
+  };
+}
+
+test("getNowInTimezone resolves Asia/Kolkata +05:30 wall clock", () => {
+  // 04:30 UTC is exactly 10:00 IST; the :30 offset must survive the conversion.
+  const atBoundary = getNowInTimezone(KOLKATA_TZ, new Date("2026-01-01T04:30:00Z"));
+  assert.equal(atBoundary.hours, 10);
+  assert.equal(atBoundary.minutes, 0);
+
+  // One minute earlier is 09:59 IST, not 09:30 or 10:29.
+  const beforeBoundary = getNowInTimezone(KOLKATA_TZ, new Date("2026-01-01T04:29:00Z"));
+  assert.equal(beforeBoundary.hours, 9);
+  assert.equal(beforeBoundary.minutes, 59);
+});
+
+test("getNowInTimezone resolves Pacific/Chatham +12:45 wall clock", () => {
+  // 04:15 UTC on 2026-06-01 is exactly 17:00 CHAST (+12:45).
+  const atBoundary = getNowInTimezone(CHATHAM_TZ, new Date("2026-06-01T04:15:00Z"));
+  assert.equal(atBoundary.hours, 17);
+  assert.equal(atBoundary.minutes, 0);
+
+  // One minute earlier is 16:59, keeping the quarter-hour offset visible.
+  const beforeBoundary = getNowInTimezone(CHATHAM_TZ, new Date("2026-06-01T04:14:00Z"));
+  assert.equal(beforeBoundary.hours, 16);
+  assert.equal(beforeBoundary.minutes, 59);
+});
+
+test("matchSlot keeps from inclusive and to exclusive under +05:30", () => {
+  const config = offsetConfig(KOLKATA_TZ, [
+    { from: "09:00", to: "10:00", provider: "morning", model: "a" },
+    { from: "10:00", to: "11:00", provider: "midmorning", model: "b" },
+  ]);
+
+  // 04:29 UTC = 09:59 IST → still inside the first slot.
+  const lastMinuteOfFirst = matchSlot(config, new Date("2026-01-01T04:29:00Z"));
+  assert.equal(lastMinuteOfFirst?.matched, true);
+  assert.equal(lastMinuteOfFirst?.provider, "morning");
+  assert.equal(lastMinuteOfFirst?.slotIndex, 0);
+
+  // 04:30 UTC = 10:00 IST → the first slot's exclusive end hands over to the second.
+  const firstMinuteOfSecond = matchSlot(config, new Date("2026-01-01T04:30:00Z"));
+  assert.equal(firstMinuteOfSecond?.matched, true);
+  assert.equal(firstMinuteOfSecond?.provider, "midmorning");
+  assert.equal(firstMinuteOfSecond?.slotIndex, 1);
+});
+
+test("matchSlot keeps from inclusive and to exclusive under +12:45", () => {
+  const config = offsetConfig(CHATHAM_TZ, [
+    { from: "16:00", to: "17:00", provider: "afternoon", model: "a" },
+    { from: "17:00", to: "18:00", provider: "evening", model: "b" },
+  ]);
+
+  // 04:14 UTC on 2026-06-01 = 16:59 CHAST → inside the first slot.
+  const lastMinuteOfFirst = matchSlot(config, new Date("2026-06-01T04:14:00Z"));
+  assert.equal(lastMinuteOfFirst?.matched, true);
+  assert.equal(lastMinuteOfFirst?.provider, "afternoon");
+  assert.equal(lastMinuteOfFirst?.slotIndex, 0);
+
+  // 04:15 UTC = 17:00 CHAST → exclusive end switches to the second slot.
+  const firstMinuteOfSecond = matchSlot(config, new Date("2026-06-01T04:15:00Z"));
+  assert.equal(firstMinuteOfSecond?.matched, true);
+  assert.equal(firstMinuteOfSecond?.provider, "evening");
+  assert.equal(firstMinuteOfSecond?.slotIndex, 1);
+});
