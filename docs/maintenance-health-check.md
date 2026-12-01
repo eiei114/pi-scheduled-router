@@ -27,7 +27,7 @@ Baseline review before the next feature cycle. No router behavior changes in thi
 | File | Tests | Focus |
 |------|-------|-------|
 | `tests/config.test.mjs` | 31 | YAML validation, config precedence, timezone IANA check, slot overlap warnings |
-| `tests/matcher.test.mjs` | 23 | Slot matching, day-spanning, DST boundaries |
+| `tests/matcher.test.mjs` | 27 | Slot matching, day-spanning, DST boundaries, non-whole-hour offsets |
 | `tests/session-start.test.mjs` | 8 | Session-start model selection and fallbacks |
 | `tests/status.test.mjs` | 5 | Status formatting and config warnings |
 | `tests/extension-validate.test.mjs` | 18 | Extension hooks, commands, status/configure flows, and config tool operations |
@@ -35,14 +35,14 @@ Baseline review before the next feature cycle. No router behavior changes in thi
 | `tests/smoke.test.mjs` | 1 | End-to-end validate + match |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 6 | Actual Pi smoke assertion contract and negative fixtures |
 | `tests/release-workflow.test.mjs` | 1 | Release workflows require explicit manual authorization |
-| **Total** | **98** | Top-level tests (excludes nested subtests) |
+| **Total** | **102** | Top-level tests (excludes nested subtests) |
 
 ## Edge-case review (gaps)
 
 ### Timezone corner cases
 
 - **DST transitions:** Covered for `America/New_York` spring-forward / fall-back in `tests/matcher.test.mjs`.
-- **Non-whole-hour zones:** No assertions for `Asia/Kolkata` (+05:30) or `Pacific/Chatham` (+12:45).
+- **Non-whole-hour zones:** Covered for `Asia/Kolkata` (+05:30) and `Pacific/Chatham` (+12:45), including both sides of a slot boundary (`getNowInTimezone` and `matchSlot`).
 - **`nowOverride` in tests:** When `config.timezone` is set, injected `Date` values are evaluated in that IANA timezone via `getNowInTimezone` (see `matchSlot evaluates injected now in configured timezone` and `matchSlot uses timezone offset when injected now differs from local`). Configs without `timezone` still use the runner's local clock.
 
 ### `scheduled-router.yaml` validation gaps
