@@ -550,3 +550,68 @@ test("scheduled_router_config validate reports no warnings for clean multi-slot 
   assert.deepEqual(result.details.warnings, []);
   assert.match(result.content[0].text, /No config warnings/);
 });
+
+const PARTIAL_MASK_YAML = `${BASE_YAML}slots:
+  - from: "00:00"
+    to: "12:00"
+    provider: cursor
+    model: composer-2.5
+  - from: "09:00"
+    to: "24:00"
+    provider: openai-codex
+    model: gpt-5.4
+`;
+
+test("scheduled_router_config validate reports partially masked slot warnings without rejecting", async () => {
+  const result = await executeValidate(PARTIAL_MASK_YAML);
+
+  assert.equal(result.details.valid, true);
+  assert.equal(result.details.warnings.length, 1);
+  assert.equal(result.details.warnings[0].type, "partially-masked-slot");
+  assert.deepEqual(result.details.warnings[0].maskedRanges, ["09:00-12:00"]);
+  assert.match(result.content[0].text, /Config is valid/);
+  assert.match(result.content[0].text, /slot\[1\] 09:00-24:00 is partially masked/);
+});
+
+test("scheduled_router_config save writes a partially masked config after confirmation", async () => {
+  await withTempDirs(async ({ projectRoot, agentDir }) => {
+    const registered = registerExtension();
+    const tool = getScheduledRouterConfigTool(registered);
+    const { ctx, confirmCalls } = mockCtx(projectRoot, {
+      confirmResult: true,
+      models: {
+        "cursor/composer-2.5": mockModel("cursor", "composer-2.5"),
+        "openai-codex/gpt-5.4": mockModel("openai-codex", "gpt-5.4"),
+      },
+    });
+
+    const result = await tool.execute("test-call", { action: "save", configYaml: PARTIAL_MASK_YAML }, undefined, undefined, ctx);
+    const savedPath = join(agentDir, CONFIG_FILENAME);
+
+    assert.equal(result.details.saved, true);
+    assert.equal(result.details.configPath, savedPath);
+    assert.equal(result.details.warnings[0].type, "partially-masked-slot");
+    assert.match(confirmCalls[0].body, /Config warnings: slot\[1\] 09:00-24:00 is partially masked/);
+    assert.match(await readFile(savedPath, "utf8"), /provider: openai-codex/);
+    assert.match(result.content[0].text, /Config saved and model reselected\. Config warnings:/);
+    assert.equal(registered.setModelCalls.length, 1);
+  });
+});
+
+test("session startup still selects a model for a partially masked config", async () => {
+  await withTempDirs(async ({ projectRoot }) => {
+    await writeProjectConfig(projectRoot, PARTIAL_MASK_YAML);
+    const registered = registerExtension();
+    const { ctx, notifications } = mockCtx(projectRoot, {
+      models: {
+        "cursor/composer-2.5": mockModel("cursor", "composer-2.5"),
+        "openai-codex/gpt-5.4": mockModel("openai-codex", "gpt-5.4"),
+      },
+    });
+
+    await registered.events.get("session_start")({}, ctx);
+
+    assert.equal(registered.setModelCalls.length, 1);
+    assert.deepEqual(notifications, []);
+  });
+});

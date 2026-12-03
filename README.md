@@ -38,7 +38,7 @@ pi install npm:pi-scheduled-router
 Pin a specific version:
 
 ```bash
- pi install npm:pi-scheduled-router@0.1.14
+ pi install npm:pi-scheduled-router@0.1.15
 ```
 
 Install into the current project instead of your user Pi settings:
@@ -88,7 +88,7 @@ slots:
 
 **Validation rules:** Only `version`, `timezone`, `default`, and `slots` are allowed at the top level. Each slot must have a non-zero duration (`from` must differ from `to`). Times use `HH:MM` with minutes `00`–`59` and hours `00`–`24` (`24:00` only).
 
-**Overlap warnings:** Slots are evaluated in order and first match wins. If a later slot is fully covered by earlier slots (for example duplicate ranges, `09:00`–`17:00` before `13:00`–`15:00`, or covered day-spanning slots such as `22:00`–`02:00`), the config is still valid but `scheduled_router_config validate`, `scheduled_router_config save`, and `/scheduled:status`/tool `status` show a `Config warnings:` summary so you can reorder or split slots.
+**Overlap warnings:** Slots are evaluated in order and first match wins. If a later slot is fully covered by earlier slots (for example duplicate ranges, `09:00`–`17:00` before `13:00`–`15:00`, or covered day-spanning slots such as `22:00`–`02:00`), the config is still valid but `scheduled_router_config validate`, `scheduled_router_config save`, and `/scheduled:status`/tool `status` show a `Config warnings:` summary so you can reorder or split slots. Slots that are only **partially** covered are reported too: `09:00`–`17:00` before `13:00`–`20:00` warns that `13:00-17:00` of the second slot can never match, while `17:00`–`20:00` still routes normally.
 
 For a fully annotated example and field-by-field reference, see [`docs/examples/scheduled-router.example.yaml`](docs/examples/scheduled-router.example.yaml) and [`docs/configuration.md`](docs/configuration.md).
 

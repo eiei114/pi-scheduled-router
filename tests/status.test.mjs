@@ -74,3 +74,41 @@ test("formatScheduledRouterStatus includes config warnings only when present", (
   });
   assert.match(warningText, /Config warnings: slot\[1\] 13:00-15:00 is fully masked/);
 });
+
+test("formatScheduledRouterStatus includes partial mask warnings in the config warnings line", () => {
+  const text = formatScheduledRouterStatus({
+    config: {
+      ...SAMPLE_CONFIG,
+      slots: [
+        { from: "09:00", to: "17:00", provider: "a", model: "a" },
+        { from: "13:00", to: "20:00", provider: "b", model: "b" },
+      ],
+    },
+    currentMatch: { provider: "a", model: "a", matched: true, slotIndex: 0 },
+  });
+
+  assert.match(
+    text,
+    /^Config warnings: slot\[1\] 13:00-20:00 is partially masked by earlier slot slot\[0\] 09:00-17:00 \(first-match wins\): 13:00-17:00 can never match\.$/m,
+  );
+});
+
+test("formatScheduledRouterStatus space-joins multiple slot warnings", () => {
+  const text = formatScheduledRouterStatus({
+    config: {
+      ...SAMPLE_CONFIG,
+      slots: [
+        { from: "09:00", to: "17:00", provider: "a", model: "a" },
+        { from: "13:00", to: "20:00", provider: "b", model: "b" },
+        { from: "19:00", to: "21:00", provider: "c", model: "c" },
+      ],
+    },
+    currentMatch: { provider: "a", model: "a", matched: true, slotIndex: 0 },
+  });
+
+  assert.match(
+    text,
+    /13:00-17:00 can never match\. slot\[2\] 19:00-21:00 is partially masked/,
+  );
+  assert.match(text, /19:00-20:00 can never match\.$/m);
+});

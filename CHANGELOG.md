@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.15] - 2026-12-03
+
+### Added
+
+- Report a `partially-masked-slot` warning when only part of a slot is covered by earlier slots, naming the dead minutes as `HH:MM-HH:MM` in validate/save/status output. Overlap warnings stay advisory: affected configs remain valid.
+
 ## [0.1.14] - 2026-11-07
 
 ### Changed

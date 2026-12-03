@@ -20,10 +20,12 @@ export interface ScheduledRouterConfig {
 }
 
 export interface SlotWarning {
-  type: "masked-slot";
+  type: "masked-slot" | "partially-masked-slot";
   slotIndex: number;
   slotRange: string;
   maskedBy: Array<{ slotIndex: number; slotRange: string }>;
+  /** Dead `HH:MM-HH:MM` ranges that can never match. Present only for `partially-masked-slot`. */
+  maskedRanges?: string[];
   message: string;
 }
 

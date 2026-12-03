@@ -10,10 +10,10 @@
 
 | Item | Value |
 |---|---|
-| Latest release | **0.1.14** (2026-11-07), published to npm via Trusted Publishing |
+| Latest release | **0.1.15** (2026-12-03), published to npm via Trusted Publishing |
 | Development phase | Post-0.1.0 hardening complete; preparing for 0.2.0 feature consolidation |
 | Next planned | Patch/minor maintenance on `0.1.x`, then a `0.2.0` release with docs + UX polish |
-| CI | typecheck + **102** node:test tests + `npm pack --dry-run`, on push & PR; version-bump guard on PR |
+| CI | typecheck + **112** node:test tests + `npm pack --dry-run`, on push & PR; version-bump guard on PR |
 | Release pipeline | `auto-release.yml` → tag/release → `publish.yml` (Trusted Publishing, no `NPM_TOKEN`) |
 
 `pi-scheduled-router` selects an AI provider/model at session start based on the time of
@@ -54,7 +54,8 @@ than new routing features.
 ### Hardening landed on `main` since v0.1.1 (not yet called out in semver notes)
 
 - **Masked-slot overlap warnings** — `analyzeSlotWarnings` flags identical, contained, and
-  day-spanning overlaps; surfaced via validate/save/status (formerly SEED-1).
+  day-spanning overlaps, fully or partially masked, and names the dead minutes of partially
+  masked slots; surfaced via validate/save/status (formerly SEED-1).
 - **Extension test coverage** — hooks, commands, and config tool exercised in
   `tests/extension-validate.test.mjs` (formerly SEED-2).
 - **`matchSlot` timezone contract** — injected `Date` values honor `config.timezone` via
@@ -109,7 +110,7 @@ Focus for upcoming `0.1.x` patches and the planned `0.2.0` minor:
 
 - **Docs** — `docs/release.md` and `docs/maintenance-health-check.md` exist; still missing a
   configuration reference and annotated example config.
-- **Tests** — 102 tests across matcher, config, extension, session-start, status, and docs
+- **Tests** — 112 tests across matcher, config, extension, session-start, status, and docs
   consistency. `lib/paths.ts` is exercised indirectly but has no dedicated unit file.
 - **Config UX** — overlap warnings exist; no guided reorder/split suggestions beyond the
   warning text.

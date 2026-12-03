@@ -71,7 +71,7 @@ When `from` is later than `to` (for example `22:00`–`02:00`), the slot spans m
 
 Slots are evaluated **in array order**. The first slot whose range contains the current time is selected. Later slots that overlap an earlier match are never reached for those minutes.
 
-Put broader or higher-priority ranges before narrower ones. Reorder slots if overlap warnings (below) show a later entry is fully masked.
+Put broader or higher-priority ranges before narrower ones. Reorder or split slots if overlap warnings (below) show a later entry is fully or partially masked.
 
 ### Timezone behavior
 
@@ -89,23 +89,27 @@ slots:
   - { from: "09:00", to: "17:00", provider: cursor, model: composer-2.5 }
 ```
 
-Pass the complete YAML as `configYaml`. A valid result confirms the schema and reports any masked-slot warnings; it does not evaluate a route. Use `/scheduled:status` (or `action: status`) to evaluate the currently loaded config at the current instant. The configured timezone determines the wall-clock time used for matching. If no slot matches, matching succeeds with `default` and status reports `No slot matched, using default: <provider>/<model>`.
+Pass the complete YAML as `configYaml`. A valid result confirms the schema and reports any masked-slot or partially-masked-slot warnings; it does not evaluate a route. Use `/scheduled:status` (or `action: status`) to evaluate the currently loaded config at the current instant. The configured timezone determines the wall-clock time used for matching. If no slot matches, matching succeeds with `default` and status reports `No slot matched, using default: <provider>/<model>`.
 
 ## Overlap warnings
 
-Configs with overlapping or duplicate ranges remain **valid**, but the router detects slots that are fully covered by earlier entries and emits **masked-slot** warnings via:
+Configs with overlapping or duplicate ranges remain **valid**, but the router detects slots covered by earlier entries and emits overlap warnings via:
 
 - `scheduled_router_config` tool action `validate`
 - `scheduled_router_config` tool action `save`
 - `/scheduled:status` and the tool `status` action
 
-Warning examples:
+Two warning types are reported, never both for the same slot:
 
-- Identical ranges (`09:00`–`17:00` followed by another `09:00`–`17:00`).
-- Contained ranges (`09:00`–`17:00` before `13:00`–`15:00`).
-- Day-spanning overlaps (a `22:00`–`02:00` slot fully covered by earlier evening and morning slots).
+- **`masked-slot`** — every minute of the slot is already covered, so the slot can never match.
+  - Identical ranges (`09:00`–`17:00` followed by another `09:00`–`17:00`).
+  - Contained ranges (`09:00`–`17:00` before `13:00`–`15:00`).
+  - Day-spanning overlaps (a `22:00`–`02:00` slot fully covered by earlier evening and morning slots).
+- **`partially-masked-slot`** — only part of the slot is covered, so the warning names the dead minutes as `HH:MM-HH:MM`.
+  - `09:00`–`17:00` before `13:00`–`20:00`: `13:00-17:00` can never match.
+  - `21:00`–`23:00` before a day-spanning `22:00`–`02:00`: `22:00-23:00` can never match.
 
-Warnings do not block saving or session start. They indicate a later slot will never match because an earlier slot already covers those minutes.
+Warnings do not block saving or session start. They indicate which minutes of a later slot will never match because an earlier slot already covers them — reorder or split the slots to fix the schedule.
 
 ## Validation examples
 
@@ -156,7 +160,7 @@ slots:
     model: composer-2.5
 ```
 
-Overlap warnings are not validation failures. For example, a later `13:00`–`15:00` slot after an earlier `09:00`–`17:00` slot is valid, but the later slot is fully masked by first-match-wins ordering.
+Overlap warnings are not validation failures. For example, a later `13:00`–`15:00` slot after an earlier `09:00`–`17:00` slot is valid, but the later slot is fully masked by first-match-wins ordering. A later `13:00`–`20:00` slot after the same `09:00`–`17:00` slot is also valid and only partially masked: it still matches from `17:00`, and the warning names `13:00-17:00` as the minutes that can never match.
 
 ## Validation errors
 
