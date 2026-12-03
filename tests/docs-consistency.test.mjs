@@ -42,29 +42,91 @@ test("README links to configuration reference docs", () => {
   );
 });
 
-test("README pin example matches package.json version", () => {
+test("documented release version matches package.json", async (t) => {
   const { version } = JSON.parse(readFileSync("package.json", "utf8"));
-  const readme = readFileSync("README.md", "utf8");
-  const pinExample = `pi install npm:pi-scheduled-router@${version}`;
 
-  assert.ok(
-    readme.includes(pinExample),
-    `README should include pin example: ${pinExample}`,
-  );
+  await t.test("README pin example matches package.json version", () => {
+    const readme = readFileSync("README.md", "utf8");
+    const pinExample = `pi install npm:pi-scheduled-router@${version}`;
+
+    assert.ok(
+      readme.includes(pinExample),
+      `README should include pin example: ${pinExample}`,
+    );
+  });
+
+  await t.test("ROADMAP Latest release row matches version and CHANGELOG date", () => {
+    const roadmap = readFileSync("ROADMAP.md", "utf8");
+    const row = roadmap.match(
+      /\| Latest release \| \*\*(\d+\.\d+\.\d+)\*\* \((\d{4}-\d{2}-\d{2})\)/,
+    );
+
+    assert.ok(row, "ROADMAP should have a parseable Latest release row");
+    assert.equal(
+      row[1],
+      version,
+      "ROADMAP Latest release version should match package.json version",
+    );
+
+    const changelog = readFileSync("CHANGELOG.md", "utf8");
+    const escapedVersion = version.replaceAll(".", "\\.");
+    const heading = changelog.match(
+      new RegExp(`^## \\[${escapedVersion}\\] - (\\d{4}-\\d{2}-\\d{2})`, "m"),
+    );
+
+    assert.ok(
+      heading,
+      `CHANGELOG should have a "## [${version}] - <date>" heading`,
+    );
+    assert.equal(
+      row[2],
+      heading[1],
+      "ROADMAP Latest release date should match the CHANGELOG heading date",
+    );
+  });
 });
 
-test("maintenance health check documents current test total", () => {
-  const doc = readMaintenanceHealthCheck();
-  const documentedTotal = Number(
-    doc.match(/\| \*\*Total\*\* \| \*\*(\d+)\*\* \|/)?.[1],
-  );
+test("documented test totals match declared test count", async (t) => {
   const actualTotal = countDeclaredTests();
 
-  assert.equal(
-    documentedTotal,
-    actualTotal,
-    "maintenance-health-check.md Total row should match npm test count",
-  );
+  await t.test("maintenance health check documents current test total", () => {
+    const doc = readMaintenanceHealthCheck();
+    const documentedTotal = Number(
+      doc.match(/\| \*\*Total\*\* \| \*\*(\d+)\*\* \|/)?.[1],
+    );
+
+    assert.equal(
+      documentedTotal,
+      actualTotal,
+      "maintenance-health-check.md Total row should match npm test count",
+    );
+  });
+
+  await t.test("ROADMAP CI row documents current test total", () => {
+    const roadmap = readFileSync("ROADMAP.md", "utf8");
+    const ciTotal = Number(
+      roadmap.match(/\| CI \| typecheck \+ \*\*(\d+)\*\* node:test tests/)?.[1],
+    );
+
+    assert.equal(
+      ciTotal,
+      actualTotal,
+      "ROADMAP CI row test total should match npm test count",
+    );
+  });
+
+  await t.test("ROADMAP Tests bullet documents current test total", () => {
+    const roadmap = readFileSync("ROADMAP.md", "utf8");
+    const bulletTotal = Number(
+      roadmap.match(/\*\*Tests\*\* — (\d+) tests/)?.[1],
+    );
+
+    assert.equal(
+      bulletTotal,
+      actualTotal,
+      "ROADMAP Areas needing improvement Tests bullet should match npm test count",
+    );
+  });
 });
 
 test("maintenance health check documents workflow action pins", () => {
