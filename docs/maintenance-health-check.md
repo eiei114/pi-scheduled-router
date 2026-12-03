@@ -26,16 +26,16 @@ Baseline review before the next feature cycle. No router behavior changes in thi
 
 | File | Tests | Focus |
 |------|-------|-------|
-| `tests/config.test.mjs` | 31 | YAML validation, config precedence, timezone IANA check, slot overlap warnings |
+| `tests/config.test.mjs` | 36 | YAML validation, config precedence, timezone IANA check, slot overlap warnings |
 | `tests/matcher.test.mjs` | 27 | Slot matching, day-spanning, DST boundaries, non-whole-hour offsets |
 | `tests/session-start.test.mjs` | 8 | Session-start model selection and fallbacks |
-| `tests/status.test.mjs` | 5 | Status formatting and config warnings |
-| `tests/extension-validate.test.mjs` | 18 | Extension hooks, commands, status/configure flows, and config tool operations |
+| `tests/status.test.mjs` | 7 | Status formatting and config warnings |
+| `tests/extension-validate.test.mjs` | 21 | Extension hooks, commands, status/configure flows, and config tool operations |
 | `tests/docs-consistency.test.mjs` | 5 | README pin + example config validation + maintenance baseline drift guard |
 | `tests/smoke.test.mjs` | 1 | End-to-end validate + match |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 6 | Actual Pi smoke assertion contract and negative fixtures |
 | `tests/release-workflow.test.mjs` | 1 | Release workflows require explicit manual authorization |
-| **Total** | **102** | Top-level tests (excludes nested subtests) |
+| **Total** | **112** | Top-level tests (excludes nested subtests) |
 
 ## Edge-case review (gaps)
 
@@ -48,7 +48,7 @@ Baseline review before the next feature cycle. No router behavior changes in thi
 ### `scheduled-router.yaml` validation gaps
 
 - **Zero-duration slots:** Rejected by `validateConfig`.
-- **Unsorted / overlapping slots:** Allowed by design (first-match wins); `analyzeSlotWarnings` surfaces masked-slot warnings.
+- **Unsorted / overlapping slots:** Allowed by design (first-match wins); `analyzeSlotWarnings` surfaces fully and partially masked-slot warnings.
 - **Extra YAML keys:** Rejected by strict top-level schema.
 
 ## Docs freshness

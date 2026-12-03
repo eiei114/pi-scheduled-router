@@ -235,6 +235,72 @@ test("analyzeSlotWarnings does not warn for adjacent ranges", () => {
   assert.deepEqual(warnings, []);
 });
 
+test("analyzeSlotWarnings warns for partially masked normal ranges", () => {
+  const warnings = analyzeSlotWarnings(validateConfig({
+    ...VALID_CONFIG,
+    slots: [
+      { from: "09:00", to: "17:00", provider: "a", model: "a" },
+      { from: "13:00", to: "20:00", provider: "b", model: "b" },
+    ],
+  }));
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].type, "partially-masked-slot");
+  assert.equal(warnings[0].slotIndex, 1);
+  assert.equal(warnings[0].slotRange, "13:00-20:00");
+  assert.deepEqual(warnings[0].maskedBy.map((slot) => slot.slotIndex), [0]);
+  assert.deepEqual(warnings[0].maskedRanges, ["13:00-17:00"]);
+  assert.match(warnings[0].message, /slot\[1\] 13:00-20:00 is partially masked by earlier slot slot\[0\] 09:00-17:00/);
+  assert.match(warnings[0].message, /13:00-17:00 can never match\./);
+});
+
+test("analyzeSlotWarnings warns for partially masked day-spanning ranges", () => {
+  const warnings = analyzeSlotWarnings(validateConfig({
+    ...VALID_CONFIG,
+    slots: [
+      { from: "21:00", to: "23:00", provider: "a", model: "a" },
+      { from: "22:00", to: "02:00", provider: "b", model: "b" },
+    ],
+  }));
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].type, "partially-masked-slot");
+  assert.equal(warnings[0].slotIndex, 1);
+  assert.deepEqual(warnings[0].maskedBy.map((slot) => slot.slotIndex), [0]);
+  assert.deepEqual(warnings[0].maskedRanges, ["22:00-23:00"]);
+});
+
+test("analyzeSlotWarnings lists every dead range of a day-spanning partial mask", () => {
+  const warnings = analyzeSlotWarnings(validateConfig({
+    ...VALID_CONFIG,
+    slots: [
+      { from: "23:00", to: "24:00", provider: "a", model: "a" },
+      { from: "00:00", to: "01:00", provider: "b", model: "b" },
+      { from: "22:00", to: "02:00", provider: "c", model: "c" },
+    ],
+  }));
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].type, "partially-masked-slot");
+  assert.equal(warnings[0].slotIndex, 2);
+  assert.deepEqual(warnings[0].maskedBy.map((slot) => slot.slotIndex), [0, 1]);
+  assert.deepEqual(warnings[0].maskedRanges, ["23:00-24:00", "00:00-01:00"]);
+  assert.match(warnings[0].message, /23:00-24:00, 00:00-01:00 can never match\./);
+});
+
+test("analyzeSlotWarnings reports a fully masked slot only once", () => {
+  const warnings = analyzeSlotWarnings(validateConfig({
+    ...VALID_CONFIG,
+    slots: [
+      { from: "09:00", to: "17:00", provider: "a", model: "a" },
+      { from: "13:00", to: "15:00", provider: "b", model: "b" },
+    ],
+  }));
+  assert.deepEqual(warnings.map((warning) => warning.type), ["masked-slot"]);
+  assert.equal(warnings[0].maskedRanges, undefined);
+});
+
+test("analyzeSlotWarnings returns no warnings for a config without slots", () => {
+  assert.deepEqual(analyzeSlotWarnings({ ...VALID_CONFIG, slots: [] }), []);
+});
+
 test("resolveConfigPath prefers project .pi over agent dir", async () => {
   await withTempDirs(async ({ projectRoot, agentDir }) => {
     const projectConfigDir = join(projectRoot, ".pi");

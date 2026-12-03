@@ -55,31 +55,42 @@ export function validateConfig(value: unknown): ScheduledRouterConfig {
   return { version: CONFIG_VERSION, timezone, default: defaultModel, slots };
 }
 
-/** Returns warning-only findings for slots fully masked by earlier first-match-wins coverage. */
+/** Returns warning-only findings for slots fully or partially masked by earlier first-match-wins coverage. */
 export function analyzeSlotWarnings(config: ScheduledRouterConfig): SlotWarning[] {
   const covered = Array<boolean>(24 * 60).fill(false);
-  const earlierSlots: Array<{ slotIndex: number; slotRange: string; intervals: MinuteInterval[] }> = [];
+  const earlierSlots: EarlierSlot[] = [];
   const warnings: SlotWarning[] = [];
 
   config.slots.forEach((slot, slotIndex) => {
     const intervals = slotIntervals(slot);
+    const slotRange = formatRange(slot);
 
     if (intervals.every(({ start, end }) => everyMinuteCovered(covered, start, end))) {
-      const slotRange = formatRange(slot);
-      const maskedBy = earlierSlots
-        .filter((earlier) => intervals.some((interval) => earlier.intervals.some((earlierInterval) => intervalsOverlap(interval, earlierInterval))))
-        .map(({ slotIndex, slotRange }) => ({ slotIndex, slotRange }));
+      const maskedBy = overlappingEarlierSlots(intervals, earlierSlots);
       warnings.push({
         type: "masked-slot",
         slotIndex,
         slotRange,
         maskedBy,
-        message: `slot[${slotIndex}] ${slotRange} is fully masked by earlier slot${maskedBy.length > 1 ? "s" : ""} ${maskedBy.map((s) => `slot[${s.slotIndex}] ${s.slotRange}`).join(", ")} (first-match wins).`,
+        message: `slot[${slotIndex}] ${slotRange} is fully masked by earlier slot${maskedBy.length > 1 ? "s" : ""} ${formatMaskedBy(maskedBy)} (first-match wins).`,
       });
+    } else {
+      const maskedRanges = maskedIntervals(covered, intervals).map(formatInterval);
+      if (maskedRanges.length > 0) {
+        const maskedBy = overlappingEarlierSlots(intervals, earlierSlots);
+        warnings.push({
+          type: "partially-masked-slot",
+          slotIndex,
+          slotRange,
+          maskedBy,
+          maskedRanges,
+          message: `slot[${slotIndex}] ${slotRange} is partially masked by earlier slot${maskedBy.length > 1 ? "s" : ""} ${formatMaskedBy(maskedBy)} (first-match wins): ${maskedRanges.join(", ")} can never match.`,
+        });
+      }
     }
 
     markCovered(covered, intervals);
-    earlierSlots.push({ slotIndex, slotRange: formatRange(slot), intervals });
+    earlierSlots.push({ slotIndex, slotRange, intervals });
   });
 
   return warnings;
@@ -172,6 +183,12 @@ interface MinuteInterval {
   end: number;
 }
 
+interface EarlierSlot {
+  slotIndex: number;
+  slotRange: string;
+  intervals: MinuteInterval[];
+}
+
 function slotIntervals(slot: TimeSlot): MinuteInterval[] {
   const from = parseMinutes(slot.from);
   const to = parseMinutes(slot.to);
@@ -189,6 +206,24 @@ function everyMinuteCovered(covered: boolean[], start: number, end: number): boo
   return true;
 }
 
+/** Returns the contiguous runs of `intervals` already covered by earlier slots, in slot order. */
+function maskedIntervals(covered: boolean[], intervals: MinuteInterval[]): MinuteInterval[] {
+  const masked: MinuteInterval[] = [];
+  for (const { start, end } of intervals) {
+    let runStart = -1;
+    for (let minute = start; minute < end; minute++) {
+      if (covered[minute]) {
+        if (runStart === -1) runStart = minute;
+      } else if (runStart !== -1) {
+        masked.push({ start: runStart, end: minute });
+        runStart = -1;
+      }
+    }
+    if (runStart !== -1) masked.push({ start: runStart, end });
+  }
+  return masked;
+}
+
 function markCovered(covered: boolean[], intervals: MinuteInterval[]): void {
   for (const { start, end } of intervals) {
     for (let minute = start; minute < end; minute++) covered[minute] = true;
@@ -199,6 +234,16 @@ function intervalsOverlap(a: MinuteInterval, b: MinuteInterval): boolean {
   return a.start < b.end && b.start < a.end;
 }
 
+/** Returns the earlier slots whose minutes overlap `intervals`. */
+function overlappingEarlierSlots(
+  intervals: MinuteInterval[],
+  earlierSlots: EarlierSlot[],
+): Array<{ slotIndex: number; slotRange: string }> {
+  return earlierSlots
+    .filter((earlier) => intervals.some((interval) => earlier.intervals.some((earlierInterval) => intervalsOverlap(interval, earlierInterval))))
+    .map(({ slotIndex, slotRange }) => ({ slotIndex, slotRange }));
+}
+
 function parseMinutes(value: string): number {
   const [h, m] = value.split(":").map(Number);
   return h * 60 + m;
@@ -206,6 +251,18 @@ function parseMinutes(value: string): number {
 
 function formatRange(slot: TimeSlot): string {
   return `${slot.from}-${slot.to}`;
+}
+
+function formatInterval({ start, end }: MinuteInterval): string {
+  return `${formatMinutes(start)}-${formatMinutes(end)}`;
+}
+
+function formatMinutes(minute: number): string {
+  return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+}
+
+function formatMaskedBy(maskedBy: Array<{ slotIndex: number; slotRange: string }>): string {
+  return maskedBy.map((s) => `slot[${s.slotIndex}] ${s.slotRange}`).join(", ");
 }
 
 /** Type guard: returns `true` if `value` is a plain object (non-null, non-array). */

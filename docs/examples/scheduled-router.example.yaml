@@ -57,3 +57,7 @@ slots:
 #
 # Warning-only overlap: a later 13:00-15:00 slot after an earlier 09:00-17:00
 # slot validates, but is fully masked because slots are first-match-wins.
+#
+# Warning-only partial overlap: a later 13:00-20:00 slot after an earlier
+# 09:00-17:00 slot validates and still matches from 17:00, but the warning
+# names 13:00-17:00 as the minutes that can never match.
