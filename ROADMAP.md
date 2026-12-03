@@ -10,10 +10,10 @@
 
 | Item | Value |
 |---|---|
-| Latest release | **0.1.11** (2026-08-22), published to npm via Trusted Publishing |
+| Latest release | **0.1.14** (2026-11-07), published to npm via Trusted Publishing |
 | Development phase | Post-0.1.0 hardening complete; preparing for 0.2.0 feature consolidation |
 | Next planned | Patch/minor maintenance on `0.1.x`, then a `0.2.0` release with docs + UX polish |
-| CI | typecheck + **79** node:test tests + `npm pack --dry-run`, on push & PR; version-bump guard on PR |
+| CI | typecheck + **102** node:test tests + `npm pack --dry-run`, on push & PR; version-bump guard on PR |
 | Release pipeline | `auto-release.yml` → tag/release → `publish.yml` (Trusted Publishing, no `NPM_TOKEN`) |
 
 `pi-scheduled-router` selects an AI provider/model at session start based on the time of
@@ -109,7 +109,7 @@ Focus for upcoming `0.1.x` patches and the planned `0.2.0` minor:
 
 - **Docs** — `docs/release.md` and `docs/maintenance-health-check.md` exist; still missing a
   configuration reference and annotated example config.
-- **Tests** — 79 tests across matcher, config, extension, session-start, status, and docs
+- **Tests** — 102 tests across matcher, config, extension, session-start, status, and docs
   consistency. `lib/paths.ts` is exercised indirectly but has no dedicated unit file.
 - **Config UX** — overlap warnings exist; no guided reorder/split suggestions beyond the
   warning text.
@@ -197,19 +197,6 @@ independent and can be taken in any order unless noted.
   - [ ] Dedicated tests for all documented resolution-order cases.
   - [ ] `npm run ci` green; maintenance-health-check test total updated if counts change.
 
-### SEED-10 — ROADMAP drift guard in docs-consistency tests
-
-- **What.** Extend `tests/docs-consistency.test.mjs` to assert that `ROADMAP.md` **Current
-  status** table matches `package.json` version and that the documented test total matches
-  `npm test` count (mirroring the maintenance-health-check guard).
-- **Why.** This file is the seed planner's primary input; stale version or test counts cause
-  the planner to skip or mis-scope weekly seeds (the original DOT-1009 trigger).
-- **Scope.** ~30–45 min.
-- **Files.** `tests/docs-consistency.test.mjs`, `ROADMAP.md` (ensure fields are parseable).
-- **Acceptance.**
-  - [ ] Test fails if ROADMAP version or test count drifts from repo truth.
-  - [ ] `npm run ci` green.
-
 ---
 
 ## Promoted / completed seeds (archive)
@@ -223,6 +210,23 @@ These seeds are done on `main`. Keep for history; do not re-queue unless scope r
 | SEED-3 | `matchSlot` nowOverride timezone contract | ✅ Done (PR #51) |
 | SEED-6 | Async `loadConfig` | ✅ Done |
 | SEED-8 | Non-whole-hour timezone coverage | ✅ Done (`tests/matcher.test.mjs`) |
+| SEED-10 | ROADMAP drift guard in docs-consistency tests | ✅ Done (`tests/docs-consistency.test.mjs`) |
+
+### SEED-10 — ROADMAP drift guard in docs-consistency tests
+
+- **What.** Extend `tests/docs-consistency.test.mjs` to assert that `ROADMAP.md` **Current
+  status** table matches `package.json` version and that the documented test total matches
+  `npm test` count (mirroring the maintenance-health-check guard).
+- **Why.** This file is the seed planner's primary input; stale version or test counts cause
+  the planner to skip or mis-scope weekly seeds (the original DOT-1009 trigger).
+- **Scope.** ~30–45 min.
+- **Files.** `tests/docs-consistency.test.mjs`, `ROADMAP.md` (ensure fields are parseable).
+- **Acceptance.**
+  - [x] Test fails if ROADMAP version or test count drifts from repo truth.
+  - [x] `npm run ci` green.
+- **Status.** ✅ Done — `tests/docs-consistency.test.mjs` guards the `Latest release` row
+  (version + CHANGELOG date), the `CI` row test total, and the `Tests` bullet against
+  `package.json`, `CHANGELOG.md`, and `countDeclaredTests()`.
 
 ---
 
