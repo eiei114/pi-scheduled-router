@@ -102,6 +102,30 @@ test("documented test totals match declared test count", async (t) => {
     );
   });
 
+  await t.test("maintenance health check per-file rows sum to the documented total", () => {
+    const doc = readMaintenanceHealthCheck();
+    const rows = [...doc.matchAll(/^\| `(tests\/[^`]+\.test\.mjs)` \| (\d+) \|/gm)];
+    const rowSum = rows.reduce((total, row) => total + Number(row[2]), 0);
+    const documentedTotal = Number(
+      doc.match(/\| \*\*Total\*\* \| \*\*(\d+)\*\* \|/)?.[1],
+    );
+
+    assert.ok(
+      rows.length > 0,
+      "maintenance-health-check.md Test inventory should list per-file rows",
+    );
+    assert.equal(
+      rowSum,
+      documentedTotal,
+      "maintenance-health-check.md per-file rows should sum to the Total row",
+    );
+    assert.equal(
+      rowSum,
+      actualTotal,
+      "maintenance-health-check.md per-file rows should sum to npm test count",
+    );
+  });
+
   await t.test("ROADMAP CI row documents current test total", () => {
     const roadmap = readFileSync("ROADMAP.md", "utf8");
     const ciTotal = Number(
