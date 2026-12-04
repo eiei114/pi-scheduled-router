@@ -38,7 +38,7 @@ pi install npm:pi-scheduled-router
 Pin a specific version:
 
 ```bash
- pi install npm:pi-scheduled-router@0.1.16
+ pi install npm:pi-scheduled-router@0.1.17
 ```
 
 Install into the current project instead of your user Pi settings:
@@ -131,8 +131,24 @@ Actions:
 
 ## Development
 
+Requires Node 24 (the version CI runs). Install dependencies first:
+
 ```bash
 npm install
+```
+
+Run the checks individually, or use the aggregate below:
+
+```bash
+npm run typecheck    # tsc --noEmit
+npm test             # node --test tests/*.test.mjs
+npm run smoke:pi     # actual Pi SDK smoke test
+npm run pack:check   # npm pack --dry-run
+```
+
+`npm run ci` is the PR gate: it runs `typecheck`, `test`, `smoke:pi`, and `pack:check` in order, matching what CI runs on every pull request. Run it before opening a PR:
+
+```bash
 npm run ci
 ```
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.17] - 2026-12-04
+
+### Changed
+
+- Rewrite the README `## Development` section to list the real npm scripts (`typecheck`, `test`, `smoke:pi`, `pack:check`) alongside the `npm run ci` aggregate, and name `npm run ci` as the PR gate so a contributor can reproduce the CI checks locally. Add a docs-consistency guard that derives every step the `ci` script runs from `package.json` and fails if the README `## Development` section drifts from them.
+
 ## [0.1.16] - 2026-12-04
 
 ### Changed

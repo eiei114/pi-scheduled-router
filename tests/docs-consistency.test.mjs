@@ -18,6 +18,32 @@ function countDeclaredTests() {
     }, 0);
 }
 
+/**
+ * Body of the README `## Development` section (up to the next `## ` heading),
+ * with CRLF normalized so the extraction is line-ending agnostic.
+ */
+function extractDevelopmentSection(readme) {
+  const normalized = readme.replace(/\r\n/g, "\n");
+  const heading = "\n## Development\n";
+  const start = normalized.indexOf(heading);
+  assert.ok(start >= 0, "README should include a `## Development` section");
+  const body = normalized.slice(start + heading.length);
+  const nextHeading = body.search(/^## /m);
+  return nextHeading === -1 ? body : body.slice(0, nextHeading);
+}
+
+/**
+ * Set of package.json script names invoked by `npm run <name>` and `npm test`
+ * commands in the given text. Inline-code backticks and trailing `#` comments
+ * are ignored so only real commands are read.
+ */
+function npmCommandScriptNames(text) {
+  const names = new Set();
+  for (const match of text.matchAll(/\bnpm run ([^\s#`]+)/g)) names.add(match[1]);
+  if (/\bnpm test\b/.test(text)) names.add("test");
+  return names;
+}
+
 test("example config validates against validateConfig", () => {
   const examplePath = "docs/examples/scheduled-router.example.yaml";
   const parsed = parseYaml(readFileSync(examplePath, "utf8"));
@@ -39,6 +65,45 @@ test("README links to configuration reference docs", () => {
   assert.ok(
     readme.includes("docs/configuration.md"),
     "README should link to docs/configuration.md",
+  );
+});
+
+test("README Development section documents every ci script step", () => {
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
+  const readme = readFileSync("README.md", "utf8");
+  const aggregate = "ci";
+
+  assert.ok(
+    Object.hasOwn(scripts, aggregate),
+    `package.json should define the ${aggregate} aggregate script`,
+  );
+
+  const development = extractDevelopmentSection(readme);
+  const ciSteps = npmCommandScriptNames(scripts[aggregate]);
+  const documented = npmCommandScriptNames(development);
+  documented.delete(aggregate);
+
+  assert.ok(ciSteps.size > 0, "ci script should run at least one step");
+
+  assert.deepEqual(
+    [...ciSteps].filter((step) => !documented.has(step)).sort(),
+    [],
+    "README Development section should document every step the ci script runs",
+  );
+  assert.deepEqual(
+    [...documented].filter((step) => !ciSteps.has(step)).sort(),
+    [],
+    "README Development section should not document commands the ci script does not run",
+  );
+
+  assert.ok(
+    development.includes(`npm run ${aggregate}`),
+    "README Development section should document the npm run ci aggregate",
+  );
+  assert.match(
+    development,
+    /PR gate/,
+    "README Development section should identify npm run ci as the PR gate",
   );
 });
 

@@ -32,11 +32,11 @@ version `0.1.16`. No router behavior changes in this maintenance pass.
 | `tests/session-start.test.mjs` | 8 | Session-start model selection and fallbacks |
 | `tests/status.test.mjs` | 7 | Status formatting and config warnings |
 | `tests/extension-validate.test.mjs` | 21 | Extension hooks, commands, status/configure flows, and config tool operations |
-| `tests/docs-consistency.test.mjs` | 5 | README pin + example config validation + maintenance baseline drift guards |
+| `tests/docs-consistency.test.mjs` | 6 | README pin + README dev-command guard + example config validation + maintenance baseline drift guards |
 | `tests/smoke.test.mjs` | 1 | End-to-end validate + match |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 6 | Actual Pi smoke assertion contract and negative fixtures |
 | `tests/release-workflow.test.mjs` | 1 | Release workflows require explicit manual authorization |
-| **Total** | **115** | Top-level tests (excludes nested subtests) |
+| **Total** | **116** | Top-level tests (excludes nested subtests) |
 
 ## Edge-case review
 
