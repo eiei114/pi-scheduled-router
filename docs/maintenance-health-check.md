@@ -28,7 +28,7 @@ maintenance pass.
 
 | File | Tests | Focus |
 |------|-------|-------|
-| `tests/config.test.mjs` | 39 | YAML validation, config precedence, timezone IANA check, slot overlap warnings |
+| `tests/config.test.mjs` | 40 | YAML validation, config precedence, timezone IANA check, slot overlap warnings |
 | `tests/matcher.test.mjs` | 27 | Slot matching, day-spanning, DST boundaries, non-whole-hour offsets |
 | `tests/session-start.test.mjs` | 8 | Session-start model selection and fallbacks |
 | `tests/status.test.mjs` | 7 | Status formatting and config warnings |
