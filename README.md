@@ -136,12 +136,6 @@ npm install
 npm run ci
 ```
 
-## Development flow
-
-```txt
-Vault notes -> PRD -> Issues -> implement -> ci/check -> release -> save learnings
-```
-
 ## Release
 
 This package is set up for npm Trusted Publishing, so no `NPM_TOKEN` is required.
