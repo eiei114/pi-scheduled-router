@@ -1,7 +1,8 @@
 # Maintenance Health Check (2026-W49)
 
 Baseline review before the next feature cycle, recorded 2026-12-04 against `main` at package
-version `0.1.16`. No router behavior changes in this maintenance pass.
+version `0.1.16`; later patches keep the rows below current. No router behavior changes in this
+maintenance pass.
 
 ## Package completeness (pi-extension-template policy)
 
@@ -11,7 +12,7 @@ version `0.1.16`. No router behavior changes in this maintenance pass.
 | `SECURITY.md` | ✅ | Vulnerability reporting policy present |
 | `CODE_OF_CONDUCT.md` | ✅ | Present |
 | `CONTRIBUTING.md` | ✅ | Dev flow documented (`npm run ci`) |
-| `CHANGELOG.md` | ✅ | v0.1.16 current on `main` |
+| `CHANGELOG.md` | ✅ | v0.1.17 current on `main` |
 | README badges | ✅ | CI, Publish, npm version/downloads, License, Pi package, Trusted Publishing |
 | `docs/release.md` | ✅ | Trusted Publishing + auto-release handoff documented |
 | `.github/workflows/ci.yml` | ✅ | `npm run ci` (typecheck + test + `smoke:pi` + pack:check) + version:check on PRs |
@@ -54,7 +55,7 @@ version `0.1.16`. No router behavior changes in this maintenance pass.
 
 ## Docs freshness
 
-- README pin example, `package.json` version, and `docs-consistency.test.mjs` are aligned on `0.1.16`.
+- README pin example, `package.json` version, and `docs-consistency.test.mjs` are aligned on `0.1.17`.
 - CONTRIBUTING uses `npm run ci` (not `pnpm`); `package.json` has no `pnpm` scripts — npm is the canonical package manager.
 
 ## Fixes in this maintenance PR
