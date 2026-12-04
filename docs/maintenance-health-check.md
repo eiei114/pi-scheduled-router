@@ -59,7 +59,7 @@ version `0.1.16`. No router behavior changes in this maintenance pass.
 
 ## Fixes in this maintenance PR
 
-- Re-baseline this record from the stale `0.1.6` / `2026-W32` text to `0.1.16` and the 2026-12-04 pass.
+- Re-baseline this record from the stale `2026-W32` text to `0.1.16` and the 2026-12-04 pass.
 - Name the `smoke:pi` step in the CI rows so the documented `npm run ci` matches `package.json`.
 - Verify the Test inventory per-file rows against `tests/*.test.mjs` (9 files, 115 top-level tests).
 - Add a `docs-consistency.test.mjs` guard so the per-file rows must sum to the `| **Total** |` row and to the declared test count.
