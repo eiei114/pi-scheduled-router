@@ -26,7 +26,7 @@ Baseline review before the next feature cycle. No router behavior changes in thi
 
 | File | Tests | Focus |
 |------|-------|-------|
-| `tests/config.test.mjs` | 36 | YAML validation, config precedence, timezone IANA check, slot overlap warnings |
+| `tests/config.test.mjs` | 39 | YAML validation, config precedence, timezone IANA check, slot overlap warnings |
 | `tests/matcher.test.mjs` | 27 | Slot matching, day-spanning, DST boundaries, non-whole-hour offsets |
 | `tests/session-start.test.mjs` | 8 | Session-start model selection and fallbacks |
 | `tests/status.test.mjs` | 7 | Status formatting and config warnings |
@@ -35,7 +35,7 @@ Baseline review before the next feature cycle. No router behavior changes in thi
 | `tests/smoke.test.mjs` | 1 | End-to-end validate + match |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 6 | Actual Pi smoke assertion contract and negative fixtures |
 | `tests/release-workflow.test.mjs` | 1 | Release workflows require explicit manual authorization |
-| **Total** | **112** | Top-level tests (excludes nested subtests) |
+| **Total** | **115** | Top-level tests (excludes nested subtests) |
 
 ## Edge-case review (gaps)
 

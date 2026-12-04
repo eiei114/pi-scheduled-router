@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.16] - 2026-12-04
+
+### Changed
+
+- Name the offending entry and its received type when a `slots` array item is not an object (`slots[1] must be an object, got string.`), so a mixed `slots` array points at the entry to fix. Add tests pinning the non-object rejection messages for the config root, `default`, and slot entries.
+
 ## [0.1.15] - 2026-12-03
 
 ### Added

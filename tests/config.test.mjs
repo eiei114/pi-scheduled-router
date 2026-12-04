@@ -157,6 +157,32 @@ test("validateConfig accepts full-day, end-of-day, and overnight slots", () => {
   }
 });
 
+test("validateConfig rejects non-object config root", () => {
+  for (const value of ["09:00", 42, null, []]) {
+    assert.throws(() => validateConfig(value), /config must be an object\./);
+  }
+});
+
+test("validateConfig rejects non-object default", () => {
+  assert.throws(
+    () => validateConfig({ ...VALID_CONFIG, default: "deepseek" }),
+    /default must be an object\./,
+  );
+});
+
+test("validateConfig rejects non-object slot entry naming its index and type", () => {
+  assert.throws(
+    () => validateConfig({ ...VALID_CONFIG, slots: [VALID_CONFIG.slots[0], "09:00"] }),
+    /slots\[1\] must be an object, got string\./,
+  );
+  for (const [entry, type] of [[1300, "number"], [null, "null"], [[], "array"]]) {
+    assert.throws(
+      () => validateConfig({ ...VALID_CONFIG, slots: [VALID_CONFIG.slots[0], entry] }),
+      new RegExp(`slots\\[1\\] must be an object, got ${type}\\.`),
+    );
+  }
+});
+
 test("validateConfig rejects unknown top-level keys", () => {
   assert.throws(
     () => validateConfig({ ...VALID_CONFIG, typo: "oops" }),

@@ -125,7 +125,7 @@ function validateSlots(value: unknown): TimeSlot[] {
   if (value.length === 0) throw new Error("slots must include at least one entry.");
 
   return value.map((entry, index) => {
-    if (!isRecord(entry)) throw new Error(`slots[${index}] must be an object.`);
+    if (!isRecord(entry)) throw new Error(`slots[${index}] must be an object, got ${describeType(entry)}.`);
     const from = nonEmptyString(entry.from, `slots[${index}].from`);
     const to = nonEmptyString(entry.to, `slots[${index}].to`);
     validateHhMm(from, `slots[${index}].from`);
@@ -263,6 +263,13 @@ function formatMinutes(minute: number): string {
 
 function formatMaskedBy(maskedBy: Array<{ slotIndex: number; slotRange: string }>): string {
   return maskedBy.map((s) => `slot[${s.slotIndex}] ${s.slotRange}`).join(", ");
+}
+
+/** Describes a value's runtime shape for validation error messages. */
+function describeType(value: unknown): string {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "array";
+  return typeof value;
 }
 
 /** Type guard: returns `true` if `value` is a plain object (non-null, non-array). */
