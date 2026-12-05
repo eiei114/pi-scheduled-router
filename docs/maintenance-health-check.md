@@ -62,7 +62,7 @@ maintenance pass.
 
 - Re-baseline this record from the stale `2026-W32` text to `0.1.16` and the 2026-12-04 pass.
 - Name the `smoke:pi` step in the CI rows so the documented `npm run ci` matches `package.json`.
-- Verify the Test inventory per-file rows against `tests/*.test.mjs` (9 files, 115 top-level tests).
+- Verify the Test inventory per-file rows against `tests/*.test.mjs` (9 files, 116 top-level tests).
 - Add a `docs-consistency.test.mjs` guard so the per-file rows must sum to the `| **Total** |` row and to the declared test count.
 
 ## Follow-up issues filed
