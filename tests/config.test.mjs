@@ -157,6 +157,56 @@ test("validateConfig accepts full-day, end-of-day, and overnight slots", () => {
   }
 });
 
+test("validateConfig rejects 24:01–24:59 as slot from with the hour-24 message", () => {
+  for (const from of ["24:01", "24:30", "24:59"]) {
+    assert.throws(
+      () =>
+        validateConfig({
+          ...VALID_CONFIG,
+          slots: [{ from, to: "10:00", provider: "x", model: "y" }],
+        }),
+      new RegExp(`slots\\[0\\]\\.from must be 24:00 when hour is 24, got "${from}"\\.`),
+    );
+  }
+});
+
+test("validateConfig rejects 24:01–24:59 as slot to with the hour-24 message", () => {
+  for (const to of ["24:01", "24:30", "24:59"]) {
+    assert.throws(
+      () =>
+        validateConfig({
+          ...VALID_CONFIG,
+          slots: [{ from: "10:00", to, provider: "x", model: "y" }],
+        }),
+      new RegExp(`slots\\[0\\]\\.to must be 24:00 when hour is 24, got "${to}"\\.`),
+    );
+  }
+});
+
+test("validateConfig pins the accepted set for 24:00 endpoints", () => {
+  // 24:00 as `to` is always accepted (with a distinct, earlier `from`).
+  for (const from of ["00:00", "22:00"]) {
+    const slots = [{ from, to: "24:00", provider: "x", model: "y" }];
+    assert.deepEqual(validateConfig({ ...VALID_CONFIG, slots }).slots, slots, `${from} to 24:00`);
+  }
+  // 24:00 as `from` is rejected only by the duration rules: to "00:00"
+  // (explicit zero-duration case) and to "24:00" (equal endpoints).
+  for (const to of ["00:00", "24:00"]) {
+    assert.throws(
+      () =>
+        validateConfig({
+          ...VALID_CONFIG,
+          slots: [{ from: "24:00", to, provider: "x", model: "y" }],
+        }),
+      /zero duration/,
+      `24:00 to ${to}`,
+    );
+  }
+  // Any other `to` is accepted: the code treats 24:00 as a day-spanning start.
+  const slots = [{ from: "24:00", to: "02:00", provider: "x", model: "y" }];
+  assert.deepEqual(validateConfig({ ...VALID_CONFIG, slots }).slots, slots);
+});
+
 test("validateConfig rejects non-object config root", () => {
   for (const value of ["09:00", 42, null, []]) {
     assert.throws(() => validateConfig(value), /config must be an object\./);
