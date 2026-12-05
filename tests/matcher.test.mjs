@@ -132,6 +132,50 @@ test("matchSlot last slot end at 24:00 works", () => {
   assert.equal(result?.matched, true);
 });
 
+// ── End-of-day 24:00 sentinel ──
+//
+// parseMinutes maps "24:00" to 1440, a sentinel no wall-clock minute ever
+// reaches (nowMinutes is at most 23*60+59 = 1439). A slot ending at 24:00
+// therefore matches through 23:59 only because `to` is exclusive
+// (`nowMinutes < toMin`), and never wraps into the next day.
+
+test("matchSlot 22:00-24:00 matches at 23:59 but not at 00:00 of the next day", () => {
+  const config = {
+    version: 1,
+    default: { provider: "deepseek", model: "deepseek-v4-pro" },
+    slots: [{ from: "22:00", to: "24:00", provider: "late", model: "on" }],
+  };
+
+  const lastMinute = matchSlot(config, at(23, 59));
+  assert.equal(lastMinute?.matched, true);
+  assert.equal(lastMinute?.provider, "late");
+  assert.equal(lastMinute?.slotIndex, 0);
+
+  // 00:00 of the next day is minute 0, far below fromMin=1320: the 1440
+  // sentinel must not leak the slot across midnight.
+  const nextDayMidnight = matchSlot(config, new Date(2026, 0, 2, 0, 0, 0, 0));
+  assert.equal(nextDayMidnight?.matched, false);
+  assert.equal(nextDayMidnight?.provider, "deepseek");
+});
+
+test("matchSlot full-day 00:00-24:00 matches at both 00:00 and 23:59", () => {
+  const config = {
+    version: 1,
+    default: { provider: "deepseek", model: "deepseek-v4-pro" },
+    slots: [{ from: "00:00", to: "24:00", provider: "always", model: "on" }],
+  };
+
+  // fromMin (0) <= toMin (1440), so the normal-range branch handles this
+  // slot and the day-spanning branch is never entered: every real minute
+  // satisfies 0 <= nowMinutes < 1440.
+  for (const now of [at(0, 0), at(23, 59)]) {
+    const result = matchSlot(config, now);
+    assert.equal(result?.matched, true);
+    assert.equal(result?.provider, "always");
+    assert.equal(result?.slotIndex, 0);
+  }
+});
+
 // ── getNowInTimezone ──
 
 test("getNowInTimezone returns a valid time for system local", () => {
