@@ -37,7 +37,7 @@ maintenance pass.
 | `tests/smoke.test.mjs` | 1 | End-to-end validate + match |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 6 | Actual Pi smoke assertion contract and negative fixtures |
 | `tests/release-workflow.test.mjs` | 1 | Release workflows require explicit manual authorization |
-| **Total** | **116** | Top-level tests (excludes nested subtests) |
+| **Total** | **117** | Top-level tests (excludes nested subtests) |
 
 ## Edge-case review
 
@@ -62,7 +62,7 @@ maintenance pass.
 
 - Re-baseline this record from the stale `2026-W32` text to `0.1.16` and the 2026-12-04 pass.
 - Name the `smoke:pi` step in the CI rows so the documented `npm run ci` matches `package.json`.
-- Verify the Test inventory per-file rows against `tests/*.test.mjs` (9 files, 116 top-level tests).
+- Verify the Test inventory per-file rows against `tests/*.test.mjs` (9 files, 117 top-level tests).
 - Add a `docs-consistency.test.mjs` guard so the per-file rows must sum to the `| **Total** |` row and to the declared test count.
 
 ## Follow-up issues filed
