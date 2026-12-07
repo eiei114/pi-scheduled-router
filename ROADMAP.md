@@ -13,7 +13,7 @@
 | Latest release | **0.1.17** (2026-12-04), published to npm via Trusted Publishing |
 | Development phase | Post-0.1.0 hardening complete; preparing for 0.2.0 feature consolidation |
 | Next planned | Patch/minor maintenance on `0.1.x`, then a `0.2.0` release with docs + UX polish |
-| CI | typecheck + **122** node:test tests + `npm pack --dry-run`, on push & PR; version-bump guard on PR |
+| CI | typecheck + **129** node:test tests + `npm pack --dry-run`, on push & PR; version-bump guard on PR |
 | Release pipeline | `auto-release.yml` → tag/release → `publish.yml` (Trusted Publishing, no `NPM_TOKEN`) |
 
 `pi-scheduled-router` selects an AI provider/model at session start based on the time of
@@ -110,8 +110,8 @@ Focus for upcoming `0.1.x` patches and the planned `0.2.0` minor:
 
 - **Docs** — `docs/release.md` and `docs/maintenance-health-check.md` exist; still missing a
   configuration reference and annotated example config.
-- **Tests** — 122 tests across matcher, config, extension, session-start, status, and docs
-  consistency. `lib/paths.ts` is exercised indirectly but has no dedicated unit file.
+- **Tests** — 129 tests across matcher, config, paths, extension, session-start, status, and
+  docs consistency. `lib/paths.ts` has a dedicated unit file (`tests/paths.test.mjs`).
 - **Config UX** — overlap warnings exist; no guided reorder/split suggestions beyond the
   warning text.
 - **CI** — release-workflow verification and optional format check remain open.
@@ -195,8 +195,11 @@ independent and can be taken in any order unless noted.
 - **Scope.** ~30–45 min.
 - **Files.** new `tests/paths.test.mjs`, `lib/paths.ts` (read-only unless bug found).
 - **Acceptance.**
-  - [ ] Dedicated tests for all documented resolution-order cases.
-  - [ ] `npm run ci` green; maintenance-health-check test total updated if counts change.
+  - [x] Dedicated tests for all documented resolution-order cases.
+  - [x] `npm run ci` green; maintenance-health-check test total updated if counts change.
+- **Status.** ✅ Done — `tests/paths.test.mjs` covers project-vs-agent precedence, both files
+  present, neither file present, `projectConfigPath` cwd independence, and a symlinked project
+  config. `lib/paths.ts` is unchanged (no bug found).
 
 ---
 
@@ -211,6 +214,7 @@ These seeds are done on `main`. Keep for history; do not re-queue unless scope r
 | SEED-3 | `matchSlot` nowOverride timezone contract | ✅ Done (PR #51) |
 | SEED-6 | Async `loadConfig` | ✅ Done |
 | SEED-8 | Non-whole-hour timezone coverage | ✅ Done (`tests/matcher.test.mjs`) |
+| SEED-9 | `lib/paths.ts` config-path unit tests | ✅ Done (`tests/paths.test.mjs`) |
 | SEED-10 | ROADMAP drift guard in docs-consistency tests | ✅ Done (`tests/docs-consistency.test.mjs`) |
 
 ### SEED-10 — ROADMAP drift guard in docs-consistency tests
