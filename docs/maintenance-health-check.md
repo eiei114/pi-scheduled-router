@@ -29,6 +29,7 @@ maintenance pass.
 | File | Tests | Focus |
 |------|-------|-------|
 | `tests/config.test.mjs` | 43 | YAML validation, config precedence, timezone IANA check, slot overlap warnings, 24:00 end-of-day bound |
+| `tests/paths.test.mjs` | 7 | `lib/paths.ts` resolution order: project vs agent dir, both present, neither present, symlinked project config |
 | `tests/matcher.test.mjs` | 29 | Slot matching, day-spanning, DST boundaries, non-whole-hour offsets, 24:00 sentinel |
 | `tests/session-start.test.mjs` | 8 | Session-start model selection and fallbacks |
 | `tests/status.test.mjs` | 7 | Status formatting and config warnings |
@@ -37,7 +38,7 @@ maintenance pass.
 | `tests/smoke.test.mjs` | 1 | End-to-end validate + match |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 6 | Actual Pi smoke assertion contract and negative fixtures |
 | `tests/release-workflow.test.mjs` | 1 | Release workflows require explicit manual authorization |
-| **Total** | **122** | Top-level tests (excludes nested subtests) |
+| **Total** | **129** | Top-level tests (excludes nested subtests) |
 
 ## Edge-case review
 
