@@ -101,6 +101,12 @@ async function writeProjectConfig(projectRoot, yaml = VALID_YAML) {
   return configPath;
 }
 
+async function writeAgentConfig(agentDir, yaml = AGENT_YAML) {
+  const configPath = join(agentDir, CONFIG_FILENAME);
+  await writeFile(configPath, yaml, "utf8");
+  return configPath;
+}
+
 const BASE_YAML = `version: 1
 default:
   provider: deepseek
@@ -112,6 +118,30 @@ const VALID_YAML = `${BASE_YAML}slots:
     to: "24:00"
     provider: cursor
     model: composer-2.5
+`;
+
+/** Agent-dir config whose content is distinguishable from the project config fixtures. */
+const AGENT_YAML = `version: 1
+default:
+  provider: openai-codex
+  model: gpt-5.4
+slots:
+  - from: "00:00"
+    to: "24:00"
+    provider: openai-codex
+    model: gpt-5.4
+`;
+
+/** `AGENT_YAML` after `validateConfig` + YAML re-serialisation by the read action. */
+const NORMALIZED_AGENT_YAML = `version: 1
+default:
+  provider: openai-codex
+  model: gpt-5.4
+slots:
+  - from: '00:00'
+    to: '24:00'
+    provider: openai-codex
+    model: gpt-5.4
 `;
 
 test("extension registers lifecycle hooks, commands, and the config tool", () => {
@@ -361,6 +391,58 @@ test("scheduled_router_config read reports configs that fail validation", async 
     assert.equal(result.details.configPath, configPath);
     assert.equal(result.details.valid, false);
     assert.equal(result.content[0].text, "Config validation failed: slots must include at least one entry.");
+  });
+});
+
+test("scheduled_router_config read returns normalized YAML for an agent-dir config", async () => {
+  await withTempDirs(async ({ projectRoot, agentDir }) => {
+    const agentPath = await writeAgentConfig(agentDir);
+    const tool = getScheduledRouterConfigTool();
+    const { ctx } = mockCtx(projectRoot);
+
+    const result = await tool.execute("test-call", { action: "read" }, undefined, undefined, ctx);
+
+    assert.equal(result.details.configured, true);
+    assert.equal(result.details.configPath, agentPath);
+    assert.equal(result.details.configPath, join(agentDir, CONFIG_FILENAME));
+    assert.equal(result.details.valid, undefined);
+    assert.equal(result.content[0].text, NORMALIZED_AGENT_YAML);
+  });
+});
+
+test("scheduled_router_config read prefers the project config over the agent-dir config", async () => {
+  await withTempDirs(async ({ projectRoot, agentDir }) => {
+    await writeAgentConfig(agentDir);
+    const configPath = await writeProjectConfig(projectRoot);
+    const tool = getScheduledRouterConfigTool();
+    const { ctx } = mockCtx(projectRoot);
+
+    const result = await tool.execute("test-call", { action: "read" }, undefined, undefined, ctx);
+
+    assert.equal(result.details.configured, true);
+    assert.equal(result.details.configPath, configPath);
+    assert.notEqual(result.details.configPath, join(agentDir, CONFIG_FILENAME));
+    assert.match(result.content[0].text, /provider: cursor/);
+    assert.match(result.content[0].text, /model: composer-2\.5/);
+    assert.doesNotMatch(result.content[0].text, /openai-codex|gpt-5\.4/);
+  });
+});
+
+test("scheduled_router_config read does not fall back to the agent-dir config on an invalid project config", async () => {
+  await withTempDirs(async ({ projectRoot, agentDir }) => {
+    await writeAgentConfig(agentDir);
+    const configPath = await writeProjectConfig(projectRoot, `${BASE_YAML}slots: []\n`);
+    const tool = getScheduledRouterConfigTool();
+    const { ctx } = mockCtx(projectRoot);
+
+    const result = await tool.execute("test-call", { action: "read" }, undefined, undefined, ctx);
+
+    assert.equal(result.details.configured, true);
+    assert.equal(result.details.configPath, configPath);
+    assert.notEqual(result.details.configPath, join(agentDir, CONFIG_FILENAME));
+    assert.equal(result.details.valid, false);
+    assert.equal(result.content[0].text, "Config validation failed: slots must include at least one entry.");
+    assert.doesNotMatch(result.content[0].text, /openai-codex|gpt-5\.4/);
   });
 });
 
