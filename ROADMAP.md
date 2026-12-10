@@ -13,7 +13,7 @@
 | Latest release | **0.1.17** (2026-12-04), published to npm via Trusted Publishing |
 | Development phase | Post-0.1.0 hardening complete; preparing for 0.2.0 feature consolidation |
 | Next planned | Patch/minor maintenance on `0.1.x`, then a `0.2.0` release with docs + UX polish |
-| CI | typecheck + **132** node:test tests + `npm pack --dry-run`, on push & PR; version-bump guard on PR |
+| CI | typecheck + **134** node:test tests + `npm pack --dry-run`, on push & PR; version-bump guard on PR |
 | Release pipeline | `auto-release.yml` → tag/release → `publish.yml` (Trusted Publishing, no `NPM_TOKEN`) |
 
 `pi-scheduled-router` selects an AI provider/model at session start based on the time of
@@ -110,7 +110,7 @@ Focus for upcoming `0.1.x` patches and the planned `0.2.0` minor:
 
 - **Docs** — `docs/release.md` and `docs/maintenance-health-check.md` exist; still missing a
   configuration reference and annotated example config.
-- **Tests** — 132 tests across matcher, config, paths, extension, session-start, status, and
+- **Tests** — 134 tests across matcher, config, paths, extension, session-start, status, and
   docs consistency. `lib/paths.ts` has a dedicated unit file (`tests/paths.test.mjs`).
 - **Config UX** — overlap warnings exist; no guided reorder/split suggestions beyond the
   warning text.
