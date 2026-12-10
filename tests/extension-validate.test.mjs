@@ -538,6 +538,72 @@ test("scheduled_router_config save does not write when the user declines the con
   });
 });
 
+/** Schema-invalid configs: an unknown top-level key and a zero-duration slot. */
+const UNKNOWN_KEY_YAML = `${BASE_YAML}schedule: nightly
+slots:
+  - from: "00:00"
+    to: "24:00"
+    provider: cursor
+    model: composer-2.5
+`;
+
+const ZERO_DURATION_YAML = `${BASE_YAML}slots:
+  - from: "09:00"
+    to: "09:00"
+    provider: cursor
+    model: composer-2.5
+`;
+
+/** Parsing happens before validation, so unparseable YAML must be refused the same way. */
+const UNPARSEABLE_YAML = "version: 1\nslots: [\n";
+
+/**
+ * Runs a refused `save` against an existing on-disk config and asserts the refusal
+ * at the write boundary: no confirmation prompt, no model switch, and unchanged bytes.
+ */
+async function assertSaveRefused(configYaml, expectedText) {
+  await withTempDirs(async ({ projectRoot, agentDir }) => {
+    const writeTarget = await writeAgentConfig(agentDir);
+    const bytesBefore = await readFile(writeTarget, "utf8");
+    const registered = registerExtension();
+    const tool = getScheduledRouterConfigTool(registered);
+    // confirmResult: true — an approving user must never be reached for a config the router would reject.
+    const { ctx, confirmCalls } = mockCtx(projectRoot, { confirmResult: true });
+
+    const result = await tool.execute("test-call", { action: "save", configYaml }, undefined, undefined, ctx);
+
+    if (expectedText instanceof RegExp) {
+      assert.match(result.content[0].text, expectedText);
+    } else {
+      assert.equal(result.content[0].text, expectedText);
+    }
+    assert.equal(result.details.valid, false);
+    assert.notEqual(result.details.saved, true);
+    assert.equal(result.details.configPath, undefined);
+    assert.equal(confirmCalls.length, 0, "an invalid config must be refused before the confirmation prompt");
+    assert.equal(registered.setModelCalls.length, 0);
+    assert.equal(await readFile(writeTarget, "utf8"), bytesBefore, "a refused save must not change the config bytes");
+    assert.equal(existsSync(join(projectRoot, ".pi", CONFIG_FILENAME)), false);
+  });
+}
+
+test("scheduled_router_config save refuses a schema-invalid config before confirmation", async (t) => {
+  await t.test("unknown top-level key", () =>
+    assertSaveRefused(
+      UNKNOWN_KEY_YAML,
+      'Config validation failed: Unknown config key: "schedule". Allowed top-level keys: version, timezone, default, slots.',
+    ));
+
+  await t.test("zero-duration slot", () =>
+    assertSaveRefused(
+      ZERO_DURATION_YAML,
+      'Config validation failed: slots[0] has zero duration: from and to are both "09:00". Use a non-empty time range.',
+    ));
+});
+
+test("scheduled_router_config save refuses unparseable YAML before confirmation", () =>
+  assertSaveRefused(UNPARSEABLE_YAML, /^Config is not valid YAML: \S/));
+
 test("scheduled_router_config validate and save reject missing configYaml", async () => {
   const tool = getScheduledRouterConfigTool();
 
