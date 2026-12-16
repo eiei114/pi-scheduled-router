@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.18] - 2026-12-17
+
+### Changed
+
+- Document the pull-request-only `npm run version:check` gate in the README `## Development` section. The section no longer claims `npm run ci` matches every CI step; it names `version:check` as the extra pull-request step, states the rule the guard enforces (bump optional, `package.json` version never backwards, `CHANGELOG.md` updated when the version rises, `major` needs explicit approval), and shows `BASE_REF=origin/main npm run version:check` for a local run. Extend `tests/docs-consistency.test.mjs` to read the pull-request-only step from `.github/workflows/ci.yml`, so the documented command set cannot drift from CI again.
+
 ## [0.1.17] - 2026-12-04
 
 ### Changed

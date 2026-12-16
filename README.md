@@ -38,7 +38,7 @@ pi install npm:pi-scheduled-router
 Pin a specific version:
 
 ```bash
- pi install npm:pi-scheduled-router@0.1.17
+ pi install npm:pi-scheduled-router@0.1.18
 ```
 
 Install into the current project instead of your user Pi settings:
@@ -146,10 +146,21 @@ npm run smoke:pi     # actual Pi SDK smoke test
 npm run pack:check   # npm pack --dry-run
 ```
 
-`npm run ci` is the PR gate: it runs `typecheck`, `test`, `smoke:pi`, and `pack:check` in order, matching what CI runs on every pull request. Run it before opening a PR:
+`npm run ci` runs those four checks in order, and it is not the whole CI run. Run it before opening a PR:
 
 ```bash
 npm run ci
+```
+
+CI adds one pull-request-only step on top of `npm run ci`: `npm run version:check`. That guard decides what a pull request has to do about the package version:
+
+- A version bump is optional, even when publishable paths change, but the `package.json` version must never go backwards.
+- When the version does rise, `CHANGELOG.md` must be updated in the same pull request and the semver must increase; a `major` bump needs explicit approval, either `major-approved` in the pull request title or body, or `ALLOW_MAJOR_VERSION_BUMP=1` locally.
+
+Run it locally against the pull request base, so the diff it reads is the one CI reads:
+
+```bash
+BASE_REF=origin/main npm run version:check
 ```
 
 ## Release
