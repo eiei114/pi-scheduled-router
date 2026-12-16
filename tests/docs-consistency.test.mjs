@@ -44,6 +44,27 @@ function npmCommandScriptNames(text) {
   return names;
 }
 
+/**
+ * Set of npm scripts run by CI steps that carry a
+ * `if: github.event_name == 'pull_request'` guard, read from
+ * `.github/workflows/ci.yml` so the README guard follows the workflow and
+ * not a hard-coded list.
+ */
+function pullRequestOnlyCiStepNames() {
+  const workflow = readFileSync(".github/workflows/ci.yml", "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
+  const names = new Set();
+  for (const step of workflow.split(/\n      - /)) {
+    if (!/github\.event_name == 'pull_request'/.test(step)) continue;
+    for (const match of step.matchAll(/\bnpm run ([^\s#`]+)/g)) {
+      names.add(match[1]);
+    }
+  }
+  return names;
+}
+
 test("example config validates against validateConfig", () => {
   const examplePath = "docs/examples/scheduled-router.example.yaml";
   const parsed = parseYaml(readFileSync(examplePath, "utf8"));
@@ -68,7 +89,7 @@ test("README links to configuration reference docs", () => {
   );
 });
 
-test("README Development section documents every ci script step", () => {
+test("README Development section documents every step CI runs", () => {
   const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
   const readme = readFileSync("README.md", "utf8");
   const aggregate = "ci";
@@ -80,30 +101,45 @@ test("README Development section documents every ci script step", () => {
 
   const development = extractDevelopmentSection(readme);
   const ciSteps = npmCommandScriptNames(scripts[aggregate]);
+  const prOnlySteps = pullRequestOnlyCiStepNames();
   const documented = npmCommandScriptNames(development);
   documented.delete(aggregate);
 
   assert.ok(ciSteps.size > 0, "ci script should run at least one step");
+  assert.ok(
+    prOnlySteps.size > 0,
+    "ci.yml should run at least one pull-request-only step",
+  );
+
+  const expected = new Set([...ciSteps, ...prOnlySteps]);
 
   assert.deepEqual(
-    [...ciSteps].filter((step) => !documented.has(step)).sort(),
+    [...expected].filter((step) => !documented.has(step)).sort(),
     [],
-    "README Development section should document every step the ci script runs",
+    "README Development section should document every step CI runs",
   );
   assert.deepEqual(
-    [...documented].filter((step) => !ciSteps.has(step)).sort(),
+    [...documented].filter((step) => !expected.has(step)).sort(),
     [],
-    "README Development section should not document commands the ci script does not run",
+    "README Development section should not document commands CI does not run",
   );
 
   assert.ok(
     development.includes(`npm run ${aggregate}`),
     "README Development section should document the npm run ci aggregate",
   );
+  assert.ok(
+    !development.includes("matching what CI runs"),
+    "README Development section should not claim npm run ci matches every CI step",
+  );
   assert.match(
     development,
-    /PR gate/,
-    "README Development section should identify npm run ci as the PR gate",
+    /pull-request-only step/,
+    "README Development section should list the pull-request-only CI step separately",
+  );
+  assert.ok(
+    development.includes("BASE_REF=origin/main"),
+    "README Development section should show how to run the PR-only gate against the PR base",
   );
 });
 
