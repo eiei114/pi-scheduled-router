@@ -91,6 +91,36 @@ test("validateConfig rejects empty model in default", () => {
   );
 });
 
+test("validateConfig trims padded default.provider and default.model", () => {
+  const result = validateConfig({
+    ...VALID_CONFIG,
+    default: { provider: " deepseek ", model: "\tdeepseek-v4-pro " },
+  });
+  assert.deepEqual(result.default, {
+    provider: "deepseek",
+    model: "deepseek-v4-pro",
+  });
+});
+
+test("validateConfig rejects whitespace-only default.provider and default.model", () => {
+  assert.throws(
+    () =>
+      validateConfig({
+        ...VALID_CONFIG,
+        default: { provider: "   ", model: "deepseek-v4-pro" },
+      }),
+    /^Error: default\.provider must be a non-empty string\.$/,
+  );
+  assert.throws(
+    () =>
+      validateConfig({
+        ...VALID_CONFIG,
+        default: { provider: "deepseek", model: " \t " },
+      }),
+    /^Error: default\.model must be a non-empty string\.$/,
+  );
+});
+
 test("validateConfig rejects non-array slots", () => {
   assert.throws(() => validateConfig({ ...VALID_CONFIG, slots: {} }));
 });
@@ -231,6 +261,39 @@ test("validateConfig rejects non-object slot entry naming its index and type", (
       new RegExp(`slots\\[1\\] must be an object, got ${type}\\.`),
     );
   }
+});
+
+test("validateConfig trims padded slot provider and model", () => {
+  const result = validateConfig({
+    ...VALID_CONFIG,
+    slots: [
+      { from: "10:00", to: "15:00", provider: " cursor ", model: "\tcomposer-2.5 " },
+      { from: "15:00", to: "24:00", provider: " openai-codex", model: "gpt-5.4\n" },
+    ],
+  });
+  assert.deepEqual(result.slots, [
+    { from: "10:00", to: "15:00", provider: "cursor", model: "composer-2.5" },
+    { from: "15:00", to: "24:00", provider: "openai-codex", model: "gpt-5.4" },
+  ]);
+});
+
+test("validateConfig rejects whitespace-only slot provider and model", () => {
+  assert.throws(
+    () =>
+      validateConfig({
+        ...VALID_CONFIG,
+        slots: [{ from: "10:00", to: "15:00", provider: "  ", model: "composer-2.5" }],
+      }),
+    /^Error: slots\[0\]\.provider must be a non-empty string\.$/,
+  );
+  assert.throws(
+    () =>
+      validateConfig({
+        ...VALID_CONFIG,
+        slots: [{ from: "10:00", to: "15:00", provider: "cursor", model: " \t " }],
+      }),
+    /^Error: slots\[0\]\.model must be a non-empty string\.$/,
+  );
 });
 
 test("validateConfig rejects unknown top-level keys", () => {
@@ -418,6 +481,38 @@ test("loadConfig loads and validates a valid config file", async () => {
     assert.equal(result?.version, 1);
     assert.equal(result?.default.provider, "deepseek");
     assert.equal(notifications.length, 0);
+  });
+});
+
+test("loadConfig returns trimmed provider and model values", async () => {
+  await withTempDirs(async ({ projectRoot }) => {
+    const projectConfigDir = join(projectRoot, ".pi");
+    await mkdir(projectConfigDir, { recursive: true });
+    await writeFile(
+      join(projectConfigDir, "scheduled-router.yaml"),
+      `version: 1
+default:
+  provider: " deepseek "
+  model: "deepseek-v4-pro "
+slots:
+  - from: "10:00"
+    to: "15:00"
+    provider: " cursor"
+    model: "composer-2.5 "
+`,
+    );
+
+    const { ctx, notifications } = mockCtx(projectRoot);
+    const result = await loadConfig(ctx);
+    assert.deepEqual(result, {
+      version: 1,
+      timezone: undefined,
+      default: { provider: "deepseek", model: "deepseek-v4-pro" },
+      slots: [
+        { from: "10:00", to: "15:00", provider: "cursor", model: "composer-2.5" },
+      ],
+    });
+    assert.deepEqual(notifications, []);
   });
 });
 
