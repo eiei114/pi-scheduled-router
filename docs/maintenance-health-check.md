@@ -12,7 +12,7 @@ maintenance pass.
 | `SECURITY.md` | ✅ | Vulnerability reporting policy present |
 | `CODE_OF_CONDUCT.md` | ✅ | Present |
 | `CONTRIBUTING.md` | ✅ | Dev flow documented (`npm run ci`) |
-| `CHANGELOG.md` | ✅ | v0.1.18 current on `main` |
+| `CHANGELOG.md` | ✅ | v0.1.19 current on `main` |
 | README badges | ✅ | CI, Publish, npm version/downloads, License, Pi package, Trusted Publishing |
 | `docs/release.md` | ✅ | Trusted Publishing + auto-release handoff documented |
 | `.github/workflows/ci.yml` | ✅ | `npm run ci` (typecheck + test + `smoke:pi` + pack:check) + version:check on PRs |
@@ -28,7 +28,7 @@ maintenance pass.
 
 | File | Tests | Focus |
 |------|-------|-------|
-| `tests/config.test.mjs` | 43 | YAML validation, config precedence, timezone IANA check, slot overlap warnings, 24:00 end-of-day bound |
+| `tests/config.test.mjs` | 48 | YAML validation, config precedence, timezone IANA check, slot overlap warnings, 24:00 end-of-day bound, provider/model trimming |
 | `tests/paths.test.mjs` | 7 | `lib/paths.ts` resolution order: project vs agent dir, both present, neither present, symlinked project config |
 | `tests/matcher.test.mjs` | 29 | Slot matching, day-spanning, DST boundaries, non-whole-hour offsets, 24:00 sentinel |
 | `tests/session-start.test.mjs` | 8 | Session-start model selection and fallbacks |
@@ -38,7 +38,7 @@ maintenance pass.
 | `tests/smoke.test.mjs` | 1 | End-to-end validate + match |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 6 | Actual Pi smoke assertion contract and negative fixtures |
 | `tests/release-workflow.test.mjs` | 1 | Release workflows require explicit manual authorization |
-| **Total** | **134** | Top-level tests (excludes nested subtests) |
+| **Total** | **139** | Top-level tests (excludes nested subtests) |
 
 ## Edge-case review
 
@@ -56,7 +56,7 @@ maintenance pass.
 
 ## Docs freshness
 
-- README pin example, `package.json` version, and `docs-consistency.test.mjs` are aligned on `0.1.18`.
+- README pin example, `package.json` version, and `docs-consistency.test.mjs` are aligned on `0.1.19`.
 - CONTRIBUTING uses `npm run ci` (not `pnpm`); `package.json` has no `pnpm` scripts — npm is the canonical package manager.
 
 ## Fixes in this maintenance PR

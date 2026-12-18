@@ -277,12 +277,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Asserts `value` is a non-empty string. Throws with `label` in the message on failure. */
+/** Asserts `value` is a non-empty string and returns it trimmed. Throws with `label` in the message on failure. */
 function nonEmptyString(value: unknown, label: string): string {
   if (typeof value !== "string" || value.trim() === "") {
     throw new Error(`${label} must be a non-empty string.`);
   }
-  return value;
+  return value.trim();
 }
 
 /** Converts an unknown caught error to a string. Uses `Error.message` when available. */

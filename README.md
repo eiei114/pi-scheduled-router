@@ -38,7 +38,7 @@ pi install npm:pi-scheduled-router
 Pin a specific version:
 
 ```bash
- pi install npm:pi-scheduled-router@0.1.18
+ pi install npm:pi-scheduled-router@0.1.19
 ```
 
 Install into the current project instead of your user Pi settings:

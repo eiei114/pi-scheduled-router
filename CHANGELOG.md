@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.19] - 2026-12-18
+
+### Fixed
+
+- Trim `provider` and `model` during config validation instead of returning the padded input. `nonEmptyString` in `lib/config.ts` already validated `value.trim()` but returned the original string, so a YAML file with `provider: " openai "` or a slot `model: "claude-sonnet-4 "` passed validation and kept the padding; the padded value then did not match the configured provider or model id in lookup and status display. `loadConfig` now returns the exact trimmed identifier for `default.provider`, `default.model`, and each slot's `provider` and `model`. A whitespace-only value still throws `<label> must be a non-empty string.` with the same label, and time parsing and slot ordering are unchanged.
+
 ## [0.1.18] - 2026-12-17
 
 ### Changed
