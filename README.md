@@ -140,13 +140,14 @@ npm install
 Run the checks individually, or use the aggregate below:
 
 ```bash
-npm run typecheck    # tsc --noEmit
-npm test             # node --test tests/*.test.mjs
-npm run smoke:pi     # actual Pi SDK smoke test
-npm run pack:check   # npm pack --dry-run
+npm run typecheck      # tsc --noEmit
+npm test               # node --test tests/*.test.mjs
+npm run smoke:pi       # actual Pi SDK smoke test
+npm run pack:check     # npm pack --dry-run
+npm run publish:guard  # no long-lived npm token in workflows
 ```
 
-`npm run ci` runs those four checks in order, and it is not the whole CI run. Run it before opening a PR:
+`npm run ci` runs those five checks in order, and it is not the whole CI run. Run it before opening a PR:
 
 ```bash
 npm run ci
