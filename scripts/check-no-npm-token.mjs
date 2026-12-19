@@ -5,7 +5,9 @@
  * The package publishes with npm Trusted Publishing over GitHub Actions OIDC,
  * so any NPM_TOKEN / NODE_AUTH_TOKEN / secrets.NPM_TOKEN reference is a
  * release-breaking change that nothing else catches at PR time. This guard
- * runs as part of `npm run ci` and names the offending file and line.
+ * runs as part of `npm run ci` and names the offending file and line. GitHub
+ * secret names are case-insensitive, so the match is too: `secrets.npm_token`
+ * resolves to the same secret as `secrets.NPM_TOKEN` and must fail as well.
  *
  * Usage:
  *   node scripts/check-no-npm-token.mjs
@@ -17,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const workflowDir = fileURLToPath(
   new URL("../.github/workflows/", import.meta.url),
 );
-const forbidden = /NPM_TOKEN|NODE_AUTH_TOKEN|secrets\.NPM_TOKEN/u;
+const forbidden = /NPM_TOKEN|NODE_AUTH_TOKEN|secrets\.NPM_TOKEN/iu;
 
 const violations = [];
 for (const entry of readdirSync(workflowDir).sort()) {
