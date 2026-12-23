@@ -12,7 +12,7 @@ maintenance pass.
 | `SECURITY.md` | ✅ | Vulnerability reporting policy present |
 | `CODE_OF_CONDUCT.md` | ✅ | Present |
 | `CONTRIBUTING.md` | ✅ | Dev flow documented (`npm run ci`) |
-| `CHANGELOG.md` | ✅ | v0.1.19 current on `main` |
+| `CHANGELOG.md` | ✅ | v0.1.20 current on `main` |
 | README badges | ✅ | CI, Publish, npm version/downloads, License, Pi package, Trusted Publishing |
 | `docs/release.md` | ✅ | Trusted Publishing + auto-release handoff documented |
 | `.github/workflows/ci.yml` | ✅ | `npm run ci` (typecheck + test + `smoke:pi` + pack:check) + version:check on PRs |
@@ -56,7 +56,7 @@ maintenance pass.
 
 ## Docs freshness
 
-- README pin example, `package.json` version, and `docs-consistency.test.mjs` are aligned on `0.1.19`.
+- README pin example, `package.json` version, and `docs-consistency.test.mjs` are aligned on `0.1.20`.
 - CONTRIBUTING uses `npm run ci` (not `pnpm`); `package.json` has no `pnpm` scripts — npm is the canonical package manager.
 
 ## Fixes in this maintenance PR

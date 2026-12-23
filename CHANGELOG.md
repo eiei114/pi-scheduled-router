@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.20] - 2026-12-23
+
+### Changed
+
+- Pin the Pi SDK development and test dependencies to `1.10.0` (`@earendil-works/pi-agent-core`, `@earendil-works/pi-ai`, `@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`, from `1.7.0`). Public peer ranges stay `*`, so installed users are unaffected; `npm run ci` (including the actual Pi SDK smoke) passes on `1.10.0` and the smoke verification record in `docs/verification/pi-sdk-smoke.json` is re-recorded for that version.
+
 ## [0.1.19] - 2026-12-18
 
 ### Fixed
